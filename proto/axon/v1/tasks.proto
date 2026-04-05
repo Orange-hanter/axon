@@ -1,0 +1,155 @@
+syntax = "proto3";
+package axon.v1;
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
+
+option java_package = "com.axon.v1";
+option go_package = "github.com/Orange-hanter/axon/gen/go/axon/v1";
+
+// ─────────────────────────────────────────────
+//  Common enums
+// ─────────────────────────────────────────────
+
+enum TaskStatus {
+  TASK_STATUS_UNSPECIFIED = 0;
+  TASK_STATUS_BACKLOG     = 1;
+  TASK_STATUS_TODO        = 2;
+  TASK_STATUS_IN_PROGRESS = 3;
+  TASK_STATUS_REVIEW      = 4;
+  TASK_STATUS_DONE        = 5;
+  TASK_STATUS_CANCELLED   = 6;
+}
+
+enum Priority {
+  PRIORITY_UNSPECIFIED = 0;
+  PRIORITY_LOW         = 1;
+  PRIORITY_MEDIUM      = 2;
+  PRIORITY_HIGH        = 3;
+  PRIORITY_CRITICAL    = 4;
+}
+
+// ─────────────────────────────────────────────
+//  Task message
+// ─────────────────────────────────────────────
+
+message AcceptanceCriterion {
+  string id          = 1;
+  string description = 2;
+  optional bool   passed = 3;
+  optional string note   = 4;
+}
+
+message Task {
+  string     id          = 1;
+  string     project_id  = 2;
+  string     title       = 3;
+  string     description = 4;
+  TaskStatus status      = 5;
+  Priority   priority    = 6;
+  optional string     parent_id = 7;
+  optional string     assignee  = 8;
+  repeated string     tags      = 9;
+  repeated string     context_ids = 10;
+  repeated string     blocked_by  = 11;
+  repeated AcceptanceCriterion acceptance_criteria = 12;
+  google.protobuf.Timestamp created_at   = 13;
+  google.protobuf.Timestamp updated_at   = 14;
+  optional google.protobuf.Timestamp completed_at = 15;
+}
+
+// ─────────────────────────────────────────────
+//  RPC messages
+// ─────────────────────────────────────────────
+
+message CreateTaskRequest {
+  string   project_id  = 1;
+  string   title       = 2;
+  string   description = 3;
+  Priority priority    = 4;
+  optional string parent_id = 5;
+  repeated string tags      = 6;
+  repeated AcceptanceCriterion acceptance_criteria = 7;
+}
+
+message GetTaskRequest {
+  string id = 1;
+}
+
+message UpdateTaskRequest {
+  string     id          = 1;
+  string     title       = 2;
+  string     description = 3;
+  TaskStatus status      = 4;
+  Priority   priority    = 5;
+  optional string assignee = 6;
+  repeated string tags     = 7;
+  repeated AcceptanceCriterion acceptance_criteria = 8;
+}
+
+message DeleteTaskRequest {
+  string id = 1;
+}
+
+message ListTasksRequest {
+  string            project_id = 1;
+  optional TaskStatus status   = 2;
+  optional string   assignee   = 3;
+  optional uint32   limit      = 4;
+}
+
+message ListTasksResponse {
+  repeated Task tasks = 1;
+}
+
+message TransitionTaskRequest {
+  string     id         = 1;
+  TaskStatus new_status = 2;
+}
+
+message WatchTasksRequest {
+  string project_id = 1;
+}
+
+message TaskEvent {
+  string event_id   = 1;
+  string project_id = 2;
+  google.protobuf.Timestamp occurred_at = 3;
+  oneof payload {
+    TaskCreatedEvent       task_created        = 4;
+    TaskStatusChangedEvent task_status_changed = 5;
+    TaskAssignedEvent      task_assigned       = 6;
+  }
+}
+
+message TaskCreatedEvent {
+  string task_id = 1;
+  string title   = 2;
+}
+
+message TaskStatusChangedEvent {
+  string     task_id   = 1;
+  TaskStatus from      = 2;
+  TaskStatus to        = 3;
+  optional string agent_id = 4;
+}
+
+message TaskAssignedEvent {
+  string task_id  = 1;
+  string agent_id = 2;
+}
+
+// ─────────────────────────────────────────────
+//  Service
+// ─────────────────────────────────────────────
+
+service TaskService {
+  rpc CreateTask     (CreateTaskRequest)   returns (Task);
+  rpc GetTask        (GetTaskRequest)      returns (Task);
+  rpc UpdateTask     (UpdateTaskRequest)   returns (Task);
+  rpc DeleteTask     (DeleteTaskRequest)   returns (google.protobuf.Empty);
+  rpc ListTasks      (ListTasksRequest)    returns (ListTasksResponse);
+  rpc TransitionTask (TransitionTaskRequest) returns (Task);
+  // Стриминг событий задач в реальном времени
+  rpc WatchTasks     (WatchTasksRequest)   returns (stream TaskEvent);
+}

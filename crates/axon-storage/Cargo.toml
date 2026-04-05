@@ -1,0 +1,16 @@
+[package]
+name    = "axon-storage"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+axon-core   = { path = "../axon-core" }
+rusqlite    = { workspace = true }
+uuid        = { workspace = true }
+chrono      = { workspace = true }
+serde       = { workspace = true }
+serde_json  = { workspace = true }
+tokio       = { workspace = true }
+anyhow      = { workspace = true }
+thiserror   = { workspace = true }
+tracing     = { workspace = true }

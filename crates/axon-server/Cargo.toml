@@ -1,0 +1,36 @@
+[package]
+name    = "axon-server"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "axon-server"
+path = "src/main.rs"
+
+[dependencies]
+axon-core    = { path = "../axon-core" }
+axon-storage = { path = "../axon-storage" }
+
+tokio        = { workspace = true }
+tokio-stream = { workspace = true }
+tonic        = { workspace = true }
+tonic-reflection = { workspace = true }
+prost        = { workspace = true }
+prost-types  = { workspace = true }
+axum         = { workspace = true }
+tower        = { workspace = true }
+tower-http   = { workspace = true }
+hyper        = { workspace = true }
+serde        = { workspace = true }
+serde_json   = { workspace = true }
+uuid         = { workspace = true }
+chrono       = { workspace = true }
+anyhow       = { workspace = true }
+thiserror    = { workspace = true }
+tracing      = { workspace = true }
+tracing-subscriber = { workspace = true }
+clap         = { workspace = true }
+config       = { workspace = true }
+
+[build-dependencies]
+tonic-build = "0.12"

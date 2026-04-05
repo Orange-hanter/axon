@@ -1,0 +1,77 @@
+syntax = "proto3";
+package axon.v1;
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
+
+option go_package = "github.com/Orange-hanter/axon/gen/go/axon/v1";
+
+enum SourceKind {
+  SOURCE_KIND_UNSPECIFIED = 0;
+  SOURCE_KIND_PLAIN_TEXT  = 1;
+  SOURCE_KIND_MARKDOWN    = 2;
+  SOURCE_KIND_URL         = 3;
+  SOURCE_KIND_FILE        = 4;
+  SOURCE_KIND_GIT_COMMIT  = 5;
+  SOURCE_KIND_API_RESPONSE = 6;
+}
+
+message ContextDocument {
+  string     id           = 1;
+  string     project_id   = 2;
+  string     content      = 3;
+  SourceKind source_kind  = 4;
+  optional string source_ref   = 5;
+  repeated float  embedding    = 6;
+  string     content_hash  = 7;
+  repeated string task_ids = 8;
+  google.protobuf.Timestamp created_at = 9;
+}
+
+message IngestDocumentRequest {
+  string     project_id  = 1;
+  string     content     = 2;
+  SourceKind source_kind = 3;
+  optional string source_ref = 4;
+  repeated float  embedding  = 5;
+  repeated string task_ids   = 6;
+}
+
+message GetContextRequest {
+  string id = 1;
+}
+
+message DeleteContextRequest {
+  string id = 1;
+}
+
+message ListContextRequest {
+  string project_id = 1;
+}
+
+message ListContextResponse {
+  repeated ContextDocument documents = 1;
+}
+
+message SemanticSearchRequest {
+  string project_id       = 1;
+  repeated float embedding = 2;
+  uint32 top_k            = 3;
+}
+
+message SearchHit {
+  ContextDocument document = 1;
+  float           score    = 2;
+}
+
+message SemanticSearchResponse {
+  repeated SearchHit hits = 1;
+}
+
+service ContextService {
+  rpc IngestDocument   (IngestDocumentRequest)  returns (ContextDocument);
+  rpc GetDocument      (GetContextRequest)      returns (ContextDocument);
+  rpc DeleteDocument   (DeleteContextRequest)   returns (google.protobuf.Empty);
+  rpc ListDocuments    (ListContextRequest)     returns (ListContextResponse);
+  rpc SemanticSearch   (SemanticSearchRequest)  returns (SemanticSearchResponse);
+}

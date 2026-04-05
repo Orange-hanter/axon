@@ -1,0 +1,25 @@
+services:
+  axon:
+    build: .
+    image: axon-server:latest
+    container_name: axon
+    restart: unless-stopped
+    ports:
+      - "50051:50051"   # gRPC
+      - "8080:8080"     # REST
+    volumes:
+      - axon_data:/data
+    environment:
+      AXON_DB_PATH: /data/axon.db
+      AXON_GRPC_ADDR: "0.0.0.0:50051"
+      AXON_REST_ADDR: "0.0.0.0:8080"
+      AXON_LOG_LEVEL: info
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+volumes:
+  axon_data:

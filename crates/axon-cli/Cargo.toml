@@ -1,0 +1,23 @@
+[package]
+name    = "axon"
+version.workspace = true
+edition.workspace = true
+description = "Axon CLI — task manager for AI agents"
+
+[[bin]]
+name = "axon"
+path = "src/main.rs"
+
+[dependencies]
+axon-core    = { path = "../axon-core" }
+axon-storage = { path = "../axon-storage" }
+
+tokio        = { workspace = true }
+serde        = { workspace = true }
+serde_json   = { workspace = true }
+uuid         = { workspace = true }
+chrono       = { workspace = true }
+anyhow       = { workspace = true }
+tracing      = { workspace = true }
+tracing-subscriber = { workspace = true }
+clap         = { workspace = true }
